@@ -1,4 +1,4 @@
-TCM232 的串口和 UDP 末端共用 `Tcm232DeviceT<Transport>`。型号继承 `OthDevice<Transport>`，通过族接口下单会被拒收。手动收发仍按温控协议处理，主动关闭时同步释放设备锁。
+TCM232 的串口和 UDP 末端共用 `Tcm232DeviceT<Transport>`。型号通过 `OthDevice<Transport>` 使用公共 `Device<Transport, OthCollector>`，族接口统一拒收任务。公共 Device 将收包交给型号的 onStream 解析和发布。手动收发仍按温控协议处理，主动关闭时同步释放设备锁。
 
 ## 2026-11-17：构造链接收 QObject 父对象（用户定）
 

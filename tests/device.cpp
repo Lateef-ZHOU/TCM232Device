@@ -121,8 +121,12 @@ void verifyDevice()
         check(&family.deviceView() == &identity && device.tryLock(lock), "family view shares the controller lock");
         bool completed = false;
         const auto beforeTask = FakeSerialPort::writes().size();
-        check(!family.begin({}, [&](auto) { completed = true; }, lock), "controller rejected task");
+        const auto done = [&](auto) { completed = true; };
+        check(!family.begin({}, done, lock), "controller rejected a null prototype");
+        check(!family.begin(std::make_shared<OthCollector>(), done, lock), "controller rejected a settled prototype");
         family.stop(lock);
+        FakeSerialPort::enqueue("CMD:REPLY=1@0#7D\r");
+        check(waitFor([&] { return replies == 2; }), "manual reply delivered after task rejection");
         QCoreApplication::sendPostedEvents(&device);
         check(!completed && device.holder() && FakeSerialPort::writes().size() == beforeTask,
               "rejected task left the manual transport and lock alone");

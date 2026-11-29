@@ -41,7 +41,7 @@ if(TCM232_WITH_DEVICE)
         include(FetchContent)
         FetchContent_Declare(lidar_othfamily
             GIT_REPOSITORY https://github.com/Lateef-ZHOU/TaskCore.git
-            GIT_TAG 47911a0e277d54a74effc21b9dffe6b54611e1cd
+            GIT_TAG 3ba7cfe716ac2fb0475bc77726a459548d2045fe
             SOURCE_SUBDIR optional/oth-family)
         FetchContent_MakeAvailable(lidar_othfamily)
     endif()

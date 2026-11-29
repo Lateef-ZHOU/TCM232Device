@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include <string>
 #include <vector>
 #include <QString>
@@ -41,7 +42,7 @@ public:
 
 private:
     using Transport::send;
-    void onData(std::span<const unsigned char> bytes, RxTime at) final
+    std::optional<OthCollector::Feed> onStream(std::span<const unsigned char> bytes, RxTime at) final
     {
         const auto body = QByteArray::fromRawData(reinterpret_cast<const char *>(bytes.data()),
                                                 static_cast<qsizetype>(bytes.size()));
@@ -54,14 +55,15 @@ private:
             case Protocol::Error::Value: Q_EMIT this->logMessage("温控回报值无效"); break;
             case Protocol::Error::Syntax: Q_EMIT this->logMessage("温控回报语法无效"); break;
             }
-            return;
+            return std::nullopt;
         }
         const auto &packet = std::get<Protocol::Packet>(parsed);
         if (packet.value.metaType() == QMetaType::fromType<Protocol::ValueType>()) {
             Q_EMIT this->logMessage("温控收到查询或保存命令，预期为带值回报");
-            return;
+            return std::nullopt;
         }
         Q_EMIT packetReceived(at, packet);
+        return OthCollector::Feed{};
     }
 };
 }
