@@ -1,3 +1,5 @@
+TCM232 的串口和 UDP 末端共用 `Tcm232DeviceT<Transport>`。型号直接继承 Transport 和 DeviceBase，收包按温控协议解析，主动关闭时同步释放设备锁。
+
 ## 2026-11-17：构造链接收 QObject 父对象（用户定）
 
 温控 Handle 构造显式接收 parent 并交给 SerialHandle，由 QThread/QObject 在构造时建立父子关系；原发送定时器与关闭信号接线在同一构造体继续初始化。默认无父对象调用、75 ms 队列、收发、重连和关闭保持。验证见主程序维护操作，暂不推送。

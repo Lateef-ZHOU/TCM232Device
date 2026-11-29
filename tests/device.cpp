@@ -89,12 +89,15 @@ void verifyDevice()
     const auto emptyText = packet("SYSTEM:SYSCOMPANY=");
     check(emptyText.value.typeId() == QMetaType::QString
           && emptyText.value.toString().isEmpty(), "empty text is a valid assignment value");
-    static_assert(std::derived_from<Tcm232::Tcm232Device, Device<Tcm232::Handle>>);
+    static_assert(std::derived_from<Tcm232::Tcm232Device, Tcm232::Handle>);
+    static_assert(std::derived_from<Tcm232::Tcm232Device, DeviceBase>);
     FakeSerialPort::reset();
     const auto lock = std::make_shared<DeviceLock>("test");
     int replies = 0, values = 0;
     {
         Tcm232::Tcm232Device device(nullptr);
+        const DeviceBase &identity = device;
+        check(&identity.handleView() == static_cast<const HandleBase *>(&device), "controller exposes its own transport");
         QObject::connect(&device, &Tcm232::Tcm232Device::packetReceived, &device,
             [&](RxTime at, const Protocol::Packet &p) {
                 check(at != RxTime{}, "arrival time");

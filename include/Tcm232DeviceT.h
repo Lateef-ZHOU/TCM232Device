@@ -8,15 +8,32 @@
 namespace Tcm232
 {
 template <HandleLike Transport>
-class Tcm232DeviceT : public Device<Transport>
+class Tcm232DeviceT : public Transport, public DeviceBase
 {
 protected:
     Tcm232DeviceT(const std::string &subtitle, QObject *parent)
-        : Device<Transport>("温控·业贤", subtitle, parent)
-    { qRegisterMetaType<RxTime>("RxTime"); }
+        : Transport(parent), DeviceBase("温控·业贤", subtitle)
+    {
+        qRegisterMetaType<RxTime>("RxTime");
+        QObject::connect(this, &Transport::connectionChanged, this, [this](HandleCore::ResourcePhase phase) {
+            if (phase == HandleCore::ResourcePhase::AboutToRelease)
+                this->dropLock();
+        });
+    }
+    void PreDestruction() noexcept override
+    {
+        Transport::close();
+        DeviceBase::PreDestruction();
+    }
+
     virtual void packetReceived(RxTime at, const Tcm232::Packet &packet) = 0;
 
 public:
+    [[nodiscard]] bool isOpen() const noexcept final { return Transport::isOpen(); }
+
+    using DeviceBase::handleView;
+    [[nodiscard]] const HandleBase &handleView() const & noexcept final { return *this; }
+
     QVariant qmlHolder() const
     {
         const auto owner = this->holder();
