@@ -90,7 +90,7 @@ void verifyDevice()
     check(emptyText.value.typeId() == QMetaType::QString
           && emptyText.value.toString().isEmpty(), "empty text is a valid assignment value");
     static_assert(std::derived_from<Tcm232::Tcm232Device, Tcm232::Handle>);
-    static_assert(std::derived_from<Tcm232::Tcm232Device, DeviceBase>);
+    static_assert(std::derived_from<Tcm232::Tcm232Device, OthFamily>);
     FakeSerialPort::reset();
     const auto lock = std::make_shared<DeviceLock>("test");
     int replies = 0, values = 0;
@@ -117,7 +117,15 @@ void verifyDevice()
         check(waitFor([&]{ return device.isOpen(); }), "connection timeout");
         FakeSerialPort::enqueue("CMD:REPLY=1@0#7D\rTC2:TCTSCOEFF:0=25.07\rCMD:TCOE=0\r");
         check(waitFor([&]{ return replies == 1 && values == 2; }), "queued device signals");
-        check(device.tryLock(lock), "acquire");
+        OthFamily &family = device;
+        check(&family.deviceView() == &identity && device.tryLock(lock), "family view shares the controller lock");
+        bool completed = false;
+        const auto beforeTask = FakeSerialPort::writes().size();
+        check(!family.begin({}, [&](auto) { completed = true; }, lock), "controller rejected task");
+        family.stop(lock);
+        QCoreApplication::sendPostedEvents(&device);
+        check(!completed && device.holder() && FakeSerialPort::writes().size() == beforeTask,
+              "rejected task left the manual transport and lock alone");
         device.close();
         check(!device.holder() && !device.isOpen(), "close releases lock");
     }

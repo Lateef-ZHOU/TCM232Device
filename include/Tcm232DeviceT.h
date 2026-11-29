@@ -2,43 +2,24 @@
 #include <string>
 #include <vector>
 #include <QString>
-#include <DeviceBase.h>
+#include <OthFamily/OthDevice.h>
 #include "Tcm232Protocol.h"
 
 namespace Tcm232
 {
 template <HandleLike Transport>
-class Tcm232DeviceT : public Transport, public DeviceBase
+class Tcm232DeviceT : public OthDevice<Transport>
 {
 protected:
     Tcm232DeviceT(const std::string &subtitle, QObject *parent)
-        : Transport(parent), DeviceBase("温控·业贤", subtitle)
+        : OthDevice<Transport>("温控·业贤", subtitle, parent)
     {
         qRegisterMetaType<RxTime>("RxTime");
-        QObject::connect(this, &Transport::connectionChanged, this, [this](HandleCore::ResourcePhase phase) {
-            if (phase == HandleCore::ResourcePhase::AboutToRelease)
-                this->dropLock();
-        });
-    }
-    void PreDestruction() noexcept override
-    {
-        Transport::close();
-        DeviceBase::PreDestruction();
     }
 
     virtual void packetReceived(RxTime at, const Tcm232::Packet &packet) = 0;
 
 public:
-    [[nodiscard]] bool isOpen() const noexcept final { return Transport::isOpen(); }
-
-    using DeviceBase::handleView;
-    [[nodiscard]] const HandleBase &handleView() const & noexcept final { return *this; }
-
-    QVariant qmlHolder() const
-    {
-        const auto owner = this->holder();
-        return owner ? QVariant(QString::fromStdString(*owner)) : QVariant();
-    }
     bool query(Tcm232::Module module, Tcm232::Command command)
     {
         const auto body = Protocol::pack({{}, module, command, QVariant::fromValue(ValueType::Query)});
