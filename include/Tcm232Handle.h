@@ -1,4 +1,5 @@
 #pragma once
+#include <type_traits>
 #include <algorithm>
 #include <string>
 #include <vector>
@@ -48,6 +49,8 @@ public:
     static constexpr qsizetype MaxBodyBytes = 4096;
 
 protected:
+    ~Handle() override = default;
+
     // SerialConn 每次交入一个字节；回车完成本帧，输出视图保留至下次 onRX。
     RXRuling onRX(std::span<const unsigned char> view, RxTime at, std::shared_ptr<SerialConn>) final
     {
@@ -124,3 +127,5 @@ private:
     mutable std::deque<std::pair<std::weak_ptr<SerialConn>, std::vector<unsigned char>>> pending_;
 };
 }
+
+static_assert(!std::is_destructible_v<Tcm232::Handle>);

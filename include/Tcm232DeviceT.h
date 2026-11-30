@@ -1,4 +1,5 @@
 #pragma once
+#include <type_traits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -12,6 +13,8 @@ template <HandleLike Transport>
 class Tcm232DeviceT : public OthDevice<Transport>
 {
 protected:
+    ~Tcm232DeviceT() override = default;
+
     Tcm232DeviceT(const std::string &subtitle, QObject *parent)
         : OthDevice<Transport>("温控·业贤", subtitle, parent)
     {
@@ -67,3 +70,5 @@ private:
     }
 };
 }
+
+static_assert(!std::is_destructible_v<Tcm232::Tcm232DeviceT<::Handle<int, int>>>);
