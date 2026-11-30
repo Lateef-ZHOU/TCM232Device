@@ -22,8 +22,7 @@ class Tcm232UdpDevice final
     using Base = Tcm232DeviceT<PcapHandle>;
 public:
     static Tcm232UdpDevice *qmlAttachedProperties(QObject *owner) { return new Tcm232UdpDevice(owner); }
-    explicit Tcm232UdpDevice(QObject *parent) : Base("TCM232", parent)
-    { static_assert(FinalDevice<Tcm232UdpDevice, decltype(&Tcm232UdpDevice::PreDestruction)>); }
+    explicit Tcm232UdpDevice(QObject *parent) : Base("TCM232", parent) {}
     ~Tcm232UdpDevice() override { PreDestruction(); }
     [[nodiscard]] QVariantMap connectionParameters() const
     {
@@ -52,7 +51,11 @@ Q_SIGNALS:
     void lockChanged(HandleCore::ResourcePhase phase) override;
     void packetReceived(RxTime at, const Tcm232::Packet &packet) override;
 private:
-    void PreDestruction() noexcept final { Base::PreDestruction(); }
+    void PreDestruction() noexcept final
+    {
+        static_assert(FinalDevice<Tcm232UdpDevice, decltype(&Tcm232UdpDevice::PreDestruction)>);
+        Base::PreDestruction();
+    }
 
     // 选项与下标共用同一次枚举；不缓存连接表单或第二份运行参数。
     static const std::vector<NetworkInterfaceInfo> &interfaces()

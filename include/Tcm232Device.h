@@ -21,10 +21,7 @@ class Tcm232Device final
 public:
     static Tcm232Device *qmlAttachedProperties(QObject *owner) { return new Tcm232Device(owner); }
     explicit Tcm232Device(QObject *parent)
-        : Base("TCM232", parent)
-    {
-        static_assert(FinalDevice<Tcm232Device, decltype(&Tcm232Device::PreDestruction)>);
-    }
+        : Base("TCM232", parent) {}
     ~Tcm232Device() override { PreDestruction(); }
 
     Q_INVOKABLE QStringList ports() const
@@ -54,6 +51,10 @@ Q_SIGNALS:
     void packetReceived(RxTime at, const Tcm232::Packet &packet) override;
 
 private:
-    void PreDestruction() noexcept final { Base::PreDestruction(); }
+    void PreDestruction() noexcept final
+    {
+        static_assert(FinalDevice<Tcm232Device, decltype(&Tcm232Device::PreDestruction)>);
+        Base::PreDestruction();
+    }
 };
 }
