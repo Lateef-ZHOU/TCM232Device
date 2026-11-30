@@ -1,4 +1,5 @@
 #pragma once
+#include "ObjectPolicy.h"
 #include <string>
 #include "Tcm232DeviceT.h"
 #include "Tcm232Handle.h"
@@ -53,7 +54,8 @@ Q_SIGNALS:
 private:
     void PreDestruction() noexcept final
     {
-        static_assert(FinalDevice<Tcm232Device, decltype(&Tcm232Device::PreDestruction)>);
+        static_assert(FinalLifecycleLayer<Tcm232Device, decltype(&Tcm232Device::PreDestruction),
+                                          HandleBase, DeviceBase>);
         Base::PreDestruction();
     }
 };
