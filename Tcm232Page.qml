@@ -246,7 +246,7 @@ ModulePage {
             contentItem: LaserTelemetryChart {
                 id: chart
                 configuration: ({
-                        windowSeconds: 120,
+                        intervalSeconds: poll.interval / 1000,
                         capacity: 600,
                         temperature: {
                             minimum: -10,
