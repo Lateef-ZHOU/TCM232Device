@@ -1,5 +1,11 @@
 TCM232 的串口和 UDP 末端共用 `Tcm232DeviceT<Transport>`。型号通过 `OthDevice<Transport>` 使用公共 `Device<Transport, OthCollector>`，族接口统一拒收任务。公共 Device 将收包交给型号的 onStream 解析和发布。手动收发仍按温控协议处理，主动关闭时同步释放设备锁。
 
+## 2026-12-07 UDP 独立构建（用户定）
+
+`TCM232_WITH_SERIAL` 默认开启，继续提供 `Lidar::Tcm232Serial`、串口后端和串口页面。纯 UDP 应用关闭此选项，并启用 `TCM232_WITH_DEVICE`、`TCM232_WITH_QML` 和 HandleCore 的 Pcap。UDP 后端与串口共用协议元对象，`Lidar.Tcm232` 继续提供原 UDP 页面。
+
+Windows/MSVC 通过主程序的 UDP 构建与装配验证。关闭 Pcap、设备后端和 QML 的独立串口构建通过，串口交付 CTest 1/1。该用例先等异步串口打开完成，再向模拟连接注入数据。详见主程序维护操作。
+
 ## 2026-11-17：构造链接收 QObject 父对象（用户定）
 
 温控 Handle 构造显式接收 parent 并交给 SerialHandle，由 QThread/QObject 在构造时建立父子关系；原发送定时器与关闭信号接线在同一构造体继续初始化。默认无父对象调用、75 ms 队列、收发、重连和关闭保持。验证见主程序维护操作，暂不推送。

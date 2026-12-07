@@ -243,7 +243,7 @@ int main(int argc, char **argv)
 
     FakeSerialPort::reset();
     Probe handle;
-    require(handle.open(params), "open rejected");
+    require(handle.open(params) && waitFor([&] { return handle.isOpen(); }), "serial open failed");
     FakeSerialPort::enqueue("TC1:TCACTTEMP=");
     FakeSerialPort::enqueue("25.01\rCMD:REPLY=1@0#7");
     FakeSerialPort::enqueue("D\rCMD:REPLY=1@0#70\rCMD:REPLY=1@0#7d\rCMD:REPLY=1@0#7\r"
