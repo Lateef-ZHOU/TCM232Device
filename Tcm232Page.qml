@@ -247,7 +247,7 @@ ModulePage {
                 id: chart
                 configuration: ({
                         intervalSeconds: poll.interval / 1000,
-                        capacity: 600,
+                        capacity: 300,
                         temperature: {
                             minimum: -10,
                             maximum: 120,
