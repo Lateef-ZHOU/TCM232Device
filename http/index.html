@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>业贤温控 · LiDAR</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/trend.css">
+    <link rel="stylesheet" href="/temperature.css">
+    <script src="/app.js" type="module"></script>
+</head>
+<body>
+    <main class="device-page">
+        <section class="trends temperature-plots" aria-label="业贤温控趋势">
+            <article class="chart">
+                <header>
+                    <h2>温度</h2>
+                    <div class="legend">
+                        <span class="key" style="--trace: var(--temp)">温控1</span>
+                        <span class="key" style="--trace: var(--fan)">风扇1</span>
+                    </div>
+                </header>
+                <div id="temperature" class="trend-plot" role="img" aria-label="温控与风扇实际温度趋势，单位摄氏度"></div>
+            </article>
+            <article class="chart">
+                <header><h2>输出电流</h2></header>
+                <div id="current" class="trend-plot" role="img" aria-label="实际输出电流趋势，单位安培"></div>
+            </article>
+            <article class="chart">
+                <header><h2>输出电压</h2></header>
+                <div id="voltage" class="trend-plot" role="img" aria-label="实际输出电压趋势，单位伏特"></div>
+            </article>
+        </section>
+        <aside class="device-rail" aria-label="业贤温控侧栏">
+            <details class="device-section" open>
+                <summary>设备连接</summary>
+                <div class="device-section-body">
+                    <dl>
+                        <div><dt>串口</dt><dd id="port">—</dd></div>
+                        <div><dt>状态</dt><dd><output id="link" aria-live="polite" data-phase="offline">未连接</output></dd></div>
+                        <div><dt>最近回报</dt><dd id="last">—</dd></div>
+                    </dl>
+                    <span id="mode" hidden>演示数据</span>
+                </div>
+            </details>
+            <details class="device-section" open>
+                <summary>温控1</summary>
+                <div class="device-section-body">
+                    <dl>
+                        <div><dt>型号</dt><dd id="SYSMODEL">—</dd></div>
+                        <div><dt>序列号</dt><dd id="SYSSN">—</dd></div>
+                    </dl>
+                    <dl class="readout-grid">
+                        <div><dt>实际温度</dt><dd class="temperature-value" id="TCACTTEMP">—</dd></div>
+                        <div><dt>实际输出</dt><dd id="TCOE">—</dd></div>
+                        <div><dt>输出电压</dt><dd class="voltage-value" id="chart-voltage">—</dd></div>
+                        <div><dt>输出电流</dt><dd class="current-value" id="chart-current">—</dd></div>
+                    </dl>
+                    <dl>
+                        <div><dt>调节温度</dt><dd id="TCADJTEMP">—</dd></div>
+                    </dl>
+                    <div class="temperature-actions">
+                        <input id="tc-setting" type="number" step="any" required placeholder="输入温度（°C）" aria-label="调节温度（°C）">
+                        <button type="button" data-parameter="TCADJTEMP" data-input="tc-setting" aria-label="应用调节温度" disabled>应用</button>
+                        <button type="button" data-parameter="TCADJTEMP" data-action="save" aria-label="将调节温度设为开机默认"
+                            title="保存设备当前的调节温度" disabled>设为开机默认</button>
+                    </div>
+                    <dl>
+                        <div><dt>输出开关</dt><dd id="TCSW">—</dd></div>
+                    </dl>
+                    <div class="temperature-actions temperature-switch">
+                        <button type="button" data-parameter="TCSW" data-value="1" disabled>开启</button>
+                        <button type="button" data-parameter="TCSW" data-value="0" disabled>关闭</button>
+                    </div>
+                    <dl>
+                        <div><dt>故障状态</dt><dd id="TCERRORSTATUS">—</dd></div>
+                    </dl>
+                </div>
+            </details>
+            <details class="device-section" open>
+                <summary>风扇1</summary>
+                <div class="device-section-body">
+                    <dl class="readout-grid">
+                        <div><dt>实际温度</dt><dd class="fan-value" id="FANACTTEMP">—</dd></div>
+                        <div><dt>实际转速</dt><dd id="FANSPEED">—</dd></div>
+                    </dl>
+                    <dl>
+                        <div><dt>启动温度</dt><dd id="FANSTARTTEMP">—</dd></div>
+                    </dl>
+                    <div class="temperature-actions">
+                        <input id="fan-setting" type="number" step="any" required placeholder="输入温度（°C）" aria-label="风扇启动温度（°C）">
+                        <button type="button" data-parameter="FANSTARTTEMP" data-input="fan-setting" aria-label="应用风扇启动温度" disabled>应用</button>
+                        <button type="button" data-parameter="FANSTARTTEMP" data-action="save" aria-label="将风扇启动温度设为开机默认"
+                            title="保存设备当前的风扇启动温度" disabled>设为开机默认</button>
+                    </div>
+                </div>
+            </details>
+            <p id="notice" role="status" hidden></p>
+        </aside>
+    </main>
+</body>
+</html>

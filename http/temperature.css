@@ -1,0 +1,10 @@
+#mode { color: #f4c58e; font-size: 13px; }
+.temperature-plots { overflow-y: auto; }
+.temperature-plots .chart { min-height: 150px; }
+.temperature-value { color: var(--temp); }
+.fan-value { color: var(--fan); }
+.current-value { color: var(--current); }
+.voltage-value { color: var(--voltage); }
+.temperature-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 7px; }
+.temperature-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.temperature-actions input::placeholder { font-size: 12px; opacity: .8; }
